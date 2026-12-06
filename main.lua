@@ -1,7 +1,10 @@
+STENCILX = SMODS.current_mod
+
 SMODS.Attribute{
     key = "empty",
     keys = {
-        "j_stencil"
+        "j_stencil",
+        "j_entr_antireal"
     },
     alias = {
         "stencil", "hollow"
@@ -11,7 +14,7 @@ SMODS.Attribute{
 ---Count empty Joker slots, counting "empty" Jokers as an empty slot
 ---@param area? CardArea Area to be counted, default `G.jokers`
 ---@return integer count Amount of emptiness found
-function SMODS.current_mod.stencil_count(area)
+function STENCILX.stencil_count(area)
     area = area or G.jokers
     assert(area.is and area:is(CardArea), "Counting an area's size is for areas only!")
     local count = area.config.card_limit - #area.cards
@@ -23,12 +26,12 @@ function SMODS.current_mod.stencil_count(area)
     return count
 end
 
-local stencil_count = SMODS.current_mod.stencil_count
+local stencil_count = STENCILX.stencil_count
 
 SMODS.Joker:take_ownership("stencil", {
     name = "Joker Stencil (extended)",
     calculate = function (self, card, context)
-        if context.joker_main then
+        if context.joker_main or context.forcetrigger then
             card.ability.x_mult = stencil_count()
             return {
                 x_mult = card.ability.x_mult
