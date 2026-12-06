@@ -15,6 +15,8 @@ SMODS.Attribute{
 ---@param area? CardArea Area to be counted, default `G.jokers`
 ---@return integer count Amount of emptiness found
 function STENCILX.stencil_count(area)
+    if G.STAGE ~= G.STAGES.RUN then return 1 end
+
     area = area or G.jokers
     assert(area.is and area:is(CardArea), "Counting an area's size is for areas only!")
     local count = area.config.card_limit - #area.cards
@@ -28,14 +30,18 @@ end
 
 local stencil_count = STENCILX.stencil_count
 
+--[[]]
 SMODS.Joker:take_ownership("stencil", {
     name = "Joker Stencil (extended)",
     calculate = function (self, card, context)
         if context.joker_main or context.forcetrigger then
-            card.ability.x_mult = stencil_count()
-            return {
-                x_mult = card.ability.x_mult
-            }
+            local count = stencil_count()
+            card.ability.x_mult = count
+            if count > 1 then
+                return {
+                    x_mult = card.ability.x_mult
+                }
+            end
         end
     end,
     loc_vars = function (self, info_queue, card)
@@ -49,3 +55,43 @@ SMODS.Joker:take_ownership("stencil", {
         card.ability.x_mult = stencil_count()
     end
 }, true)
+--]]
+
+SMODS.Joker{
+    key = "stencil2",
+    loc_txt = {
+        name = "Stencil Joker 2",
+        text = {
+            "{C:chips}+#1#{} Chips per",
+            "empty Joker slot",
+            "{C:inactive}(Currently {C:chips}+#2#{C:inactive})"
+        }
+    },
+    attributes = {
+        "empty"
+    },
+    config = {
+        extra = {
+            chips_per_joker = 100
+        }
+    },
+    loc_vars = function (self, info_queue, card)
+        local count = stencil_count()
+        return {
+            vars = {
+                card.ability.extra.chips_per_joker,
+                card.ability.extra.chips_per_joker * count
+            }
+        }
+    end,
+    calculate = function (self, card, context)
+        if context.joker_main or context.forcetrigger then
+            local count = stencil_count()
+            if count > 0 then
+                return {
+                    chips = count * card.ability.extra.chips_per_joker
+                }
+            end
+        end
+    end
+}
