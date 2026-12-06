@@ -1,5 +1,7 @@
 STENCILX = SMODS.current_mod
 
+assert(SMODS.load_file("configui.lua"))()
+
 SMODS.Attribute{
     key = "empty",
     keys = {
@@ -93,5 +95,11 @@ SMODS.Joker{
                 }
             end
         end
+    end,
+    no_collection = function (self, args)
+        return not STENCILX.config.test_joker
+    end,
+    in_pool = function (self, args)
+        return STENCILX.config.test_joker
     end
 }
